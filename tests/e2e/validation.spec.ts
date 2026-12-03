@@ -58,7 +58,7 @@ for (const testCase of testCasesData.testCases) {
       const altErrorElements = validationPanel.locator('[data-severity="error"]');
       errorCount = await altErrorElements.count();
     }
-    
+
     if (testCase.expectedResult === 'OK') {
       console.log(`  ✓ エラー${errorCount}件 (期待: OK) → ${errorCount === 0 ? '✅ 合格' : '❌ 不合格'}`);
       expect(errorCount).toBe(0);

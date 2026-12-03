@@ -9,6 +9,7 @@ import { checkMulticastSwitchPortConstraints } from './multicastSwitchPortRule';
 import { checkBABoundarySwitchConstraint } from './baBoundarySwitchRule';
 import { checkSwitchBoundaryCyclicDataRule } from './switchBoundaryCyclicDataRule';
 import { checkMXR121StationsLimit } from './mxr121StationsRule';
+import { checkMXRLocalFirmware } from './mxrLocalFirmwareRule';
 import { detectTopology } from '../../utils/autoLayout';
 import { getConnectionTable } from '../connectionTableLoader';
 import { nanoid } from 'nanoid';
@@ -688,13 +689,13 @@ export async function validateNetwork(
   const masterSpeed = (masterNode?.data.speed || '1G') as '1G' | '100M';
   const hasClassA = hasClassADevices(nodes, edges);
   
-  // MXコントローラでマルチキャストモードの場合は即座にエラーを返す
-  if (masterDeviceId && (masterDeviceId.startsWith('MXR') || masterDeviceId.startsWith('MXF')) && communicationMode === 'multicast') {
+  // MX-Fでマルチキャストモードの場合は即座にエラーを返す
+  if (masterDeviceId?.startsWith('MXF') && communicationMode === 'multicast') {
     results.push({
       id: nanoid(),
       severity: 'error',
       status: 'DENY',
-      message: 'MXコントローラはマルチキャストモードに対応していません',
+      message: 'MX-Fはマルチキャストモードに対応していません',
       nodeIds: [masterNode.id],
       edgeIds: [],
       details: '',
@@ -706,9 +707,9 @@ export async function validateNetwork(
     };
   }
 
-  // MXコントローラでリング構成がある場合は即座にエラーを返す（スイッチのみのリングは除外）
+  // MX-Fでリング構成がある場合は即座にエラーを返す（スイッチのみのリングは除外）
   const hasNetworkLoop = hasLoop(nodes, edges);
-  if (masterDeviceId && (masterDeviceId.startsWith('MXR') || masterDeviceId.startsWith('MXF')) && hasNetworkLoop) {
+  if (masterDeviceId?.startsWith('MXF') && hasNetworkLoop) {
     const allLoops = findAllLoopEdges(nodes, edges);
     
     // NGのリングのエッジIDを収集（スイッチのみのリングは除外）
@@ -730,7 +731,7 @@ export async function validateNetwork(
         id: nanoid(),
         severity: 'error',
         status: 'DENY',
-        message: 'MXコントローラはリング構成に対応していません',
+        message: 'MX-Fはリング構成に対応していません',
         nodeIds: [masterNode.id],
         edgeIds: invalidLoopEdgeIds,
         details: 'スイッチのみで構成されたリングは使用可能です',
@@ -901,6 +902,8 @@ export async function validateNetwork(
   if (mxr121StationsResult) {
     results.push(mxr121StationsResult);
   }
+
+  results.push(...checkMXRLocalFirmware(nodes));
 
   // DENY が1つでもあれば invalid
   const hasError = results.some((r) => r.status === 'DENY');
