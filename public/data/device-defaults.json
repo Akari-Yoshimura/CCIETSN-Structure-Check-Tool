@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-09T06:32:13.768Z",
-  "timestamp": 1796797933772,
+  "generatedAt": "2026-12-10T09:45:21.297Z",
+  "timestamp": 1796895921300,
   "master": {
     "description": "マスタ局",
     "count": 25,
@@ -560,7 +560,7 @@
   },
   "localRemote": {
     "description": "ローカル・リモート局",
-    "count": 70,
+    "count": 74,
     "devices": [
       {
         "deviceId": "RJ71GN11-T2",
@@ -624,7 +624,7 @@
           "1G"
         ],
         "supportsMulticastFilter": true,
-        "isRingCapable": true,
+        "isRingCapable": false,
         "protocolVersion": 2,
         "cycleSetting": "BASIC",
         "cyclicDataBytes": 36,
@@ -1736,6 +1736,98 @@
         "notes": "入出力混合"
       },
       {
+        "deviceId": "NZ2GNCE3-32DT",
+        "deviceName": "NZ2GNCE3-32DT",
+        "defaultPortCount": 2,
+        "minPorts": 2,
+        "maxPorts": 2,
+        "defaultPortType": "ethernet",
+        "supportsOpticalPorts": false,
+        "defaultClass": "B",
+        "deviceClass": "A,B",
+        "speed": "1G",
+        "speedOptions": [
+          "100M",
+          "1G"
+        ],
+        "supportsMulticastFilter": true,
+        "isRingCapable": true,
+        "protocolVersion": 2,
+        "cycleSetting": "BASIC",
+        "cyclicDataBytes": 12,
+        "category": "入出力混合",
+        "notes": "入出力混合"
+      },
+      {
+        "deviceId": "NZ2GNS12A2-14DT",
+        "deviceName": "NZ2GNS12A2-14DT",
+        "defaultPortCount": 2,
+        "minPorts": 2,
+        "maxPorts": 2,
+        "defaultPortType": "ethernet",
+        "supportsOpticalPorts": false,
+        "defaultClass": "B",
+        "deviceClass": "A,B",
+        "speed": "1G",
+        "speedOptions": [
+          "100M",
+          "1G"
+        ],
+        "supportsMulticastFilter": true,
+        "isRingCapable": true,
+        "protocolVersion": 2,
+        "cycleSetting": "BASIC",
+        "cyclicDataBytes": 42,
+        "category": "入出力混合",
+        "notes": "入出力混合"
+      },
+      {
+        "deviceId": "NZ2GNS12A2-16DTE",
+        "deviceName": "NZ2GNS12A2-16DTE",
+        "defaultPortCount": 2,
+        "minPorts": 2,
+        "maxPorts": 2,
+        "defaultPortType": "ethernet",
+        "supportsOpticalPorts": false,
+        "defaultClass": "B",
+        "deviceClass": "A,B",
+        "speed": "1G",
+        "speedOptions": [
+          "100M",
+          "1G"
+        ],
+        "supportsMulticastFilter": true,
+        "isRingCapable": true,
+        "protocolVersion": 2,
+        "cycleSetting": "BASIC",
+        "cyclicDataBytes": 42,
+        "category": "入出力混合",
+        "notes": "入出力混合"
+      },
+      {
+        "deviceId": "NZ2GNSS2-16DTE",
+        "deviceName": "NZ2GNSS2-16DTE",
+        "defaultPortCount": 2,
+        "minPorts": 2,
+        "maxPorts": 2,
+        "defaultPortType": "ethernet",
+        "supportsOpticalPorts": false,
+        "defaultClass": "B",
+        "deviceClass": "A,B",
+        "speed": "1G",
+        "speedOptions": [
+          "100M",
+          "1G"
+        ],
+        "supportsMulticastFilter": true,
+        "isRingCapable": true,
+        "protocolVersion": 2,
+        "cycleSetting": "BASIC",
+        "cyclicDataBytes": 10,
+        "category": "入出力混合",
+        "notes": "入出力混合"
+      },
+      {
         "deviceId": "NZ2GN2B-60AD4",
         "deviceName": "NZ2GN2B-60AD4",
         "defaultPortCount": 2,
@@ -2262,7 +2354,7 @@
     ]
   },
   "summary": {
-    "totalDevices": 99,
+    "totalDevices": 103,
     "categorizedBy": "CSP DeviceTypeDetail with fallback to manual entry"
   }
 }

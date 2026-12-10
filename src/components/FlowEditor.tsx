@@ -457,6 +457,7 @@ export default function FlowEditor() {
         
         const nodeData: any = {
           label: dev.label,
+          modelName: dev.label || dev.id,
           imageUrl: dev.image ? baseUrl + dev.image : undefined,
           deviceClass: deviceDefaults?.defaultClass || 'B',
           deviceClassOptions: undefined, // Class変更不可

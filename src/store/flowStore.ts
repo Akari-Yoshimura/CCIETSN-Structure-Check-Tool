@@ -18,7 +18,8 @@ import {
   getDefaultMulticastFilter,
   getDefaultRingCapable,
   getDefaultCycleSetting,
-  getDefaultCyclicDataBytes
+  getDefaultCyclicDataBytes,
+  getMasterDevice
 } from '../utils/deviceDefaults';
 
 import type { CspDeviceSummary } from '../types/csp';
@@ -556,6 +557,14 @@ export const useFlowStore = create<FlowStore>((set, get) => {
         delete nodeData.firmwareVersion;
         delete nodeData.hardwareVersion;
         normalizeLegacyGenericModelName(nodeData);
+        if (
+          nodeData.stationType === 'master'
+          && !nodeData.modelName
+          && nodeData.label
+          && getMasterDevice(nodeData.label)
+        ) {
+          nodeData.modelName = nodeData.label;
+        }
         
         // 機器IDを取得（ネットワーク機器・汎用機器・TSN機器で判定方法が異なる）
         const stationType = nodeData.stationType;
