@@ -9,6 +9,7 @@ import { getMaxStations } from '../utils/maxStationsDict';
 import { getDefaultPortCount, getOpticalPortInfo } from '../utils/portCountDict';
 import { getPortType } from '../utils/portTypeDict';
 import { isMXR } from '../utils/mxrSupport';
+import { isGenericStation, normalizeLegacyGenericModelName } from '../utils/genericDevice';
 import { 
   getDefaultClass, 
   canChangeClass, 
@@ -170,6 +171,7 @@ export const useFlowStore = create<FlowStore>((set, get) => {
       let stationType: 'master' | 'local' | 'remote' | 'switch-classB' | 'switch-classA' | 'switch-general' | 'ethernet-device' = 'remote';
       let deviceTypeDetailNormalized: string | undefined;
       let isMaster = false;
+      const isGenericDevice = device?.id.startsWith('generic-') ?? false;
       
       if (device) {
         label = device.modelName;
@@ -223,7 +225,6 @@ export const useFlowStore = create<FlowStore>((set, get) => {
         } else {
           // TSN対応機器の場合
           // 汎用機器かどうか判定して deviceId を構成
-          const isGenericDevice = label.includes('汎用');
           let deviceId: string;
           if (isGenericDevice) {
             // 汎用機器: パレットで既に stationType が設定されている場合はそれを使う、
@@ -262,15 +263,6 @@ export const useFlowStore = create<FlowStore>((set, get) => {
               || device.deviceTypeDetailNormalized === '汎用ローカルユニット'
               || isMxR;
             stationType = isMasterLocalCapable ? 'local' : 'remote';
-          } else {
-            // 汎用機器: label から stationType を決定
-            if (label.includes('マスタ')) {
-              stationType = 'master';
-            } else if (label.includes('ローカル')) {
-              stationType = 'local';
-            } else if (label.includes('リモート')) {
-              stationType = 'remote';
-            }
           }
           // 速度初期値: 両対応なら 1G、片方のみならそれ、1G 非対応なら 100M。
           const speedOptions: SpeedValue[] | undefined = device.speedOptions ?? (isMxR ? ['100M', '1G'] : undefined);
@@ -288,7 +280,6 @@ export const useFlowStore = create<FlowStore>((set, get) => {
       // マスタ局自動設定: 既にマスタ局が存在しない かつ 以下のいずれか
       // 1. stationType === 'local' の TSN 対応機器（汎用ローカルは除外）
       // 2. stationType === 'master' の汎用機器（汎用マスタ局）
-      const isGenericDevice = label && label.includes('汎用');
       const isGenericMaster = isGenericDevice && stationType === 'master';
 
       // 追加ボタン経路と揃え、汎用マスタ局もマスタ局専用ユニット扱い（複製メニュー非表示）にする
@@ -401,7 +392,7 @@ export const useFlowStore = create<FlowStore>((set, get) => {
             id,
             data: {
               label,
-              modelName: device?.modelName, // 形名を保存（ポート数判定に使用）
+              modelName: device && !isGenericDevice ? device.modelName : undefined,
               deviceClass: initialDeviceClass,
               speed: initialSpeed,
               imageUrl,
@@ -564,12 +555,12 @@ export const useFlowStore = create<FlowStore>((set, get) => {
 
         delete nodeData.firmwareVersion;
         delete nodeData.hardwareVersion;
+        normalizeLegacyGenericModelName(nodeData);
         
         // 機器IDを取得（ネットワーク機器・汎用機器・TSN機器で判定方法が異なる）
         const stationType = nodeData.stationType;
-        const label = nodeData.label || '';
         const isNetworkDevice = stationType?.startsWith('switch-') || stationType === 'ethernet-device';
-        const isGenericDevice = label.includes('汎用');
+        const isGenericDevice = isGenericStation(nodeData);
         
         let deviceId: string;
         if (isNetworkDevice) {
@@ -596,12 +587,16 @@ export const useFlowStore = create<FlowStore>((set, get) => {
             nodeData.protocolVersion = protocolVersion;
           }
           
-          if (nodeData.supportsMulticastFilter === undefined) {
+          if (!isGenericDevice && ['master', 'local', 'remote'].includes(stationType)) {
+            nodeData.supportsMulticastFilter = getDefaultMulticastFilter(deviceId);
+          } else if (nodeData.supportsMulticastFilter === undefined) {
             const supportsMulticastFilter = getDefaultMulticastFilter(deviceId);
             nodeData.supportsMulticastFilter = supportsMulticastFilter;
           }
           
-          if (nodeData.isRingCapable === undefined) {
+          if (!isGenericDevice && ['master', 'local', 'remote'].includes(stationType)) {
+            nodeData.isRingCapable = getDefaultRingCapable(deviceId);
+          } else if (nodeData.isRingCapable === undefined) {
             const isRingCapable = getDefaultRingCapable(deviceId);
             nodeData.isRingCapable = isRingCapable;
           }

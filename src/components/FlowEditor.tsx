@@ -20,6 +20,7 @@ import RF, {
 import type { ReactFlowInstance } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { getMasterDevice, getLocalRemoteDevice, getSwitchDevice, getEthernetDevice, getDefaultProtocolVersion } from '../utils/deviceDefaults';
+import { isGenericStation } from '../utils/genericDevice';
 
 import { useFlowStore } from '../store/flowStore';
 import DeviceClassNode from './nodes/DeviceClassNode';
@@ -1077,7 +1078,7 @@ export default function FlowEditor() {
     
     const nodeData = targetNode.data as any;
     const isSwitch = nodeData.stationType?.startsWith('switch-');
-    const isGenericDevice = !nodeData.modelName && !isSwitch;
+    const isGenericDevice = isGenericStation(nodeData);
     
     // ポート種別変更の影響を受けるエッジを検出
     const affectedEdges: Edge[] = [];
@@ -2427,8 +2428,7 @@ export default function FlowEditor() {
             const node = (nodes as Node[]).find(n => n.id === parameterDialog.nodeId);
             if (!node) return null;
             const nodeData = node.data as any;
-            const isGenericMaster = nodeData.modelName === 'generic-master' || 
-                                   (nodeData.stationType === 'master' && nodeData.label === '汎用マスタ局');
+            const isGenericMaster = isGenericStation(nodeData) && nodeData.stationType === 'master';
             return (
               <ParameterDialog
                 open={true}
