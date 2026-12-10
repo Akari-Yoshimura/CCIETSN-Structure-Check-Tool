@@ -471,10 +471,6 @@ export default function FlowEditor() {
         
         // device-defaults.json の値をマージ
         if (deviceDefaults) {
-          const fwVersion = deviceDefaults.firmwareVersion;
-          nodeData.firmwareVersion = fwVersion && fwVersion !== '' ? Number(fwVersion) : undefined;
-          const hwVersion = deviceDefaults.hardwareVersion;
-          nodeData.hardwareVersion = hwVersion && hwVersion !== '' ? Number(hwVersion) : undefined;
           nodeData.protocolVersion = getDefaultProtocolVersion(dev.label || dev.id);
           nodeData.supportsMulticastFilter = deviceDefaults.supportsMulticastFilter;
           nodeData.isRingCapable = deviceDefaults.isRingCapable;
@@ -556,10 +552,6 @@ export default function FlowEditor() {
         
         // device-defaults.json の値をマージ
         if (deviceDefaults) {
-          const fwVersion = deviceDefaults.firmwareVersion;
-          nodeData.firmwareVersion = fwVersion && fwVersion !== '' ? Number(fwVersion) : undefined;
-          const hwVersion = deviceDefaults.hardwareVersion;
-          nodeData.hardwareVersion = hwVersion && hwVersion !== '' ? Number(hwVersion) : undefined;
           nodeData.protocolVersion = getDefaultProtocolVersion(modelName);
           nodeData.supportsMulticastFilter = deviceDefaults.supportsMulticastFilter;
           nodeData.isRingCapable = deviceDefaults.isRingCapable;
@@ -624,8 +616,6 @@ export default function FlowEditor() {
           
           if (netDeviceDefaults) {
             nodeData.portCount = netDeviceDefaults.defaultPortCount;
-            nodeData.firmwareVersion = netDeviceDefaults.firmwareVersion && netDeviceDefaults.firmwareVersion !== '' ? Number(netDeviceDefaults.firmwareVersion) : undefined;
-            nodeData.hardwareVersion = netDeviceDefaults.hardwareVersion && netDeviceDefaults.hardwareVersion !== '' ? Number(netDeviceDefaults.hardwareVersion) : undefined;
             nodeData.protocolVersion = netDeviceDefaults.protocolVersion;
             nodeData.supportsOpticalPorts = netDeviceDefaults.supportsOpticalPorts;
             nodeData.defaultPortType = netDeviceDefaults.defaultPortType;
@@ -662,7 +652,6 @@ export default function FlowEditor() {
               nodeData.maxStations = getMaxStations(genericDeviceId);
             }
             
-            nodeData.firmwareVersion = genericDeviceDefaults.firmwareVersion && genericDeviceDefaults.firmwareVersion !== '' ? Number(genericDeviceDefaults.firmwareVersion) : undefined;
             nodeData.protocolVersion = getDefaultProtocolVersion(genericDeviceId);
             nodeData.supportsMulticastFilter = genericDeviceDefaults.supportsMulticastFilter;
             nodeData.isRingCapable = genericDeviceDefaults.isRingCapable;
@@ -2449,13 +2438,11 @@ export default function FlowEditor() {
                 currentData={{
                   portCount: nodeData.portCount,
                   maxStations: nodeData.maxStations,
-                  firmwareVersion: nodeData.firmwareVersion,
                   protocolVersion: nodeData.protocolVersion,
                   cyclicDataBytes: nodeData.cyclicDataBytes,
                   supportsMulticastFilter: nodeData.supportsMulticastFilter,
                   isRingCapable: nodeData.isRingCapable,
                   portsUsed: nodeData.portsUsed,
-                  hardwareVersion: nodeData.hardwareVersion,
                   cycleSetting: nodeData.cycleSetting,
                   forbiddenPortsConfigured: nodeData.forbiddenPortsConfigured,
                   isGenericMaster,

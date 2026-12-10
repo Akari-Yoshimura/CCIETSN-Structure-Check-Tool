@@ -13,9 +13,7 @@ import {
   getDefaultClass, 
   canChangeClass, 
   getDeviceClass,
-  getDefaultFirmwareVersion,
   getDefaultProtocolVersion,
-  getDefaultHardwareVersion,
   getDefaultMulticastFilter,
   getDefaultRingCapable,
   getDefaultCycleSetting,
@@ -356,13 +354,9 @@ export const useFlowStore = create<FlowStore>((set, get) => {
       // ============ 右クリック編集用パラメータのデフォルト値を設定 ============
       
       // 共通パラメータ
-      let firmwareVersion: number | string | undefined;
       let protocolVersion: '1.0' | '2.0' | undefined;
       let supportsMulticastFilter: boolean | undefined;
       let isRingCapable: boolean | undefined;
-
-      // マスタ局用パラメータ
-      let hardwareVersion: number | string | undefined;
 
       // ローカル・リモート局用パラメータ
       let cycleSetting: 'LOW' | 'MID' | 'BASIC' | undefined;
@@ -372,14 +366,8 @@ export const useFlowStore = create<FlowStore>((set, get) => {
         // マスタ局の場合
         const masterDeviceId = isGenericDevice ? 'generic-master' : device.modelName;
         
-        const fwVersion = getDefaultFirmwareVersion(masterDeviceId);
-        firmwareVersion = fwVersion === '' ? undefined : fwVersion;
-        
         const protVer = getDefaultProtocolVersion(masterDeviceId);
         protocolVersion = protVer as '1.0' | '2.0';
-        
-        const hwVersion = getDefaultHardwareVersion(masterDeviceId);
-        hardwareVersion = hwVersion === '' ? undefined : hwVersion;
         
         const multicast = getDefaultMulticastFilter(masterDeviceId);
         supportsMulticastFilter = multicast;
@@ -390,9 +378,6 @@ export const useFlowStore = create<FlowStore>((set, get) => {
         // ローカル・リモート局の場合
         const lrDeviceId = isGenericDevice ? `generic-${stationType}` : device?.modelName;
         if (lrDeviceId) {
-          const fwVersion = getDefaultFirmwareVersion(lrDeviceId);
-          firmwareVersion = fwVersion === '' ? undefined : fwVersion;
-          
           const protVer = getDefaultProtocolVersion(lrDeviceId);
           protocolVersion = protVer as '1.0' | '2.0';
           
@@ -433,9 +418,7 @@ export const useFlowStore = create<FlowStore>((set, get) => {
               supportsOpticalPorts: opticalPortInfo.supportsOpticalPorts,
               defaultPortType: opticalPortInfo.defaultPortType,
               // 右クリック編集用パラメータ
-              firmwareVersion,
               protocolVersion,
-              hardwareVersion,
               supportsMulticastFilter,
               isRingCapable,
               cycleSetting,
@@ -546,6 +529,9 @@ export const useFlowStore = create<FlowStore>((set, get) => {
       // Setを配列に変換してからエクスポート（JSONシリアライズ可能にする）
       const serializedNodes = nodes.map(node => {
         const nodeData = { ...node.data };
+
+        delete nodeData.firmwareVersion;
+        delete nodeData.hardwareVersion;
         
         // forbiddenPortsConfigured が Set の場合、配列に変換
         if (nodeData.forbiddenPortsConfigured instanceof Set) {
@@ -575,6 +561,9 @@ export const useFlowStore = create<FlowStore>((set, get) => {
       // ノードのポート数を辞書の値で上書き（一貫性確保）
       const normNodes = data.nodes.map(n => {
         const nodeData = { ...(n as any).data };
+
+        delete nodeData.firmwareVersion;
+        delete nodeData.hardwareVersion;
         
         // 機器IDを取得（ネットワーク機器・汎用機器・TSN機器で判定方法が異なる）
         const stationType = nodeData.stationType;
@@ -602,19 +591,9 @@ export const useFlowStore = create<FlowStore>((set, get) => {
           // JSONに値がない場合（undefined）のみデフォルト値を適用
           // ユーザーが設定した値（null含む）は保持する
           
-          if (nodeData.firmwareVersion === undefined) {
-            const firmwareVersion = getDefaultFirmwareVersion(deviceId);
-            if (firmwareVersion !== '') nodeData.firmwareVersion = firmwareVersion;
-          }
-          
           if (nodeData.protocolVersion === undefined) {
             const protocolVersion = getDefaultProtocolVersion(deviceId);
             nodeData.protocolVersion = protocolVersion;
-          }
-          
-          if (nodeData.hardwareVersion === undefined) {
-            const hardwareVersion = getDefaultHardwareVersion(deviceId);
-            if (hardwareVersion !== '') nodeData.hardwareVersion = hardwareVersion;
           }
           
           if (nodeData.supportsMulticastFilter === undefined) {

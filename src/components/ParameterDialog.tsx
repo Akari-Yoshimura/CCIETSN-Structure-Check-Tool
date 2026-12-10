@@ -29,13 +29,11 @@ interface ParameterDialogProps {
   currentData: {
     portCount?: number;
     maxStations?: number;
-    firmwareVersion?: number | string;
     protocolVersion?: '1.0' | '2.0';
     cyclicDataBytes?: number;
     supportsMulticastFilter?: boolean;
     isRingCapable?: boolean;
     portsUsed?: 'single' | 'both';
-    hardwareVersion?: number | string;
     cycleSetting?: 'LOW' | 'BASIC' | 'MID';
     forbiddenPortsConfigured?: Set<string>;
     isGenericMaster?: boolean; // 汎用マスタ局かどうか
@@ -61,7 +59,6 @@ export function ParameterDialog({
 }: ParameterDialogProps) {
   const [portCount, setPortCount] = useState<number>(currentData.portCount ?? 2);
   const [maxStations, setMaxStations] = useState<number | ''>(currentData.maxStations ?? '');
-  const [firmwareVersion, setFirmwareVersion] = useState<number | string | ''>(currentData.firmwareVersion ?? '');
   const [protocolVersion, setProtocolVersion] = useState<'1.0' | '2.0' | ''>( currentData.protocolVersion ?? '');
   const [cyclicDataBytes, setCyclicDataBytes] = useState<number | ''>(currentData.cyclicDataBytes ?? '');
   const [supportsMulticastFilter, setSupportsMulticastFilter] = useState<'対応' | '非対応' | '未設定'>(
@@ -71,7 +68,6 @@ export function ParameterDialog({
     currentData.isRingCapable === true ? '対応' : currentData.isRingCapable === false ? '非対応' : '未設定'
   );
   const [portsUsed, setPortsUsed] = useState<'single' | 'both' | ''>(currentData.portsUsed ?? '');
-  const [hardwareVersion, setHardwareVersion] = useState<number | string | ''>(currentData.hardwareVersion ?? '');
   const [cycleSetting, setCycleSetting] = useState<'LOW' | 'BASIC' | 'MID' | ''>( currentData.cycleSetting ?? '');
   const [forbiddenPorts, setForbiddenPorts] = useState<Set<string>>(currentData.forbiddenPortsConfigured ?? new Set());
   const [portType, setPortType] = useState<'ethernet' | 'optical'>(currentData.portType ?? 'ethernet');
@@ -84,7 +80,6 @@ export function ParameterDialog({
   useEffect(() => {
     setPortCount(currentData.portCount ?? 2);
     setMaxStations(currentData.maxStations ?? '');
-    setFirmwareVersion(currentData.firmwareVersion ?? '');
     setProtocolVersion(currentData.protocolVersion ?? '');
     setCyclicDataBytes(currentData.cyclicDataBytes ?? '');
     setSupportsMulticastFilter(
@@ -94,7 +89,6 @@ export function ParameterDialog({
       currentData.isRingCapable === true ? '対応' : currentData.isRingCapable === false ? '非対応' : '未設定'
     );
     setPortsUsed(currentData.portsUsed ?? '');
-    setHardwareVersion(currentData.hardwareVersion ?? '');
     setCycleSetting(currentData.cycleSetting ?? '');
     setForbiddenPorts(currentData.forbiddenPortsConfigured ?? new Set());
     setPortType(currentData.portType ?? 'ethernet');
@@ -115,10 +109,7 @@ export function ParameterDialog({
       if (currentData.isGenericMaster && maxStations !== '') {
         params.maxStations = Number(maxStations);
       }
-      // 未設定の場合は null を明示的に設定
-      params.firmwareVersion = firmwareVersion !== '' ? firmwareVersion : null;
       params.protocolVersion = protocolVersion !== '' ? protocolVersion : null;
-      params.hardwareVersion = hardwareVersion !== '' ? hardwareVersion : null;
       params.supportsMulticastFilter = supportsMulticastFilter !== '未設定' ? (supportsMulticastFilter === '対応') : null;
       params.isRingCapable = isRingCapable !== '未設定' ? (isRingCapable === '対応') : null;
     }
@@ -126,11 +117,9 @@ export function ParameterDialog({
     // ローカル局・リモート局のパラメータ
     if (stationType === 'local' || stationType === 'remote') {
       // 未設定の場合は null を明示的に設定
-      params.firmwareVersion = firmwareVersion !== '' ? firmwareVersion : null;
       params.protocolVersion = protocolVersion !== '' ? protocolVersion : null;
       params.cycleSetting = cycleSetting !== '' ? cycleSetting : null;
       params.cyclicDataBytes = cyclicDataBytes !== '' ? Number(cyclicDataBytes) : null;
-      params.hardwareVersion = hardwareVersion !== '' ? hardwareVersion : null;
       params.supportsMulticastFilter = supportsMulticastFilter !== '未設定' ? (supportsMulticastFilter === '対応') : null;
       params.isRingCapable = isRingCapable !== '未設定' ? (isRingCapable === '対応') : null;
     }
@@ -239,15 +228,6 @@ export function ParameterDialog({
                 fullWidth
                 size="small"
               />
-              <TextField
-                label="ファームウェアバージョン"
-                type="number"
-                value={firmwareVersion}
-                onChange={(e) => setFirmwareVersion(e.target.value === '' ? '' : Number(e.target.value))}
-                inputProps={{ min: 0, step: 1 }}
-                fullWidth
-                size="small"
-              />
               <FormControl fullWidth size="small">
                 <InputLabel>プロトコルバージョン</InputLabel>
                 <Select
@@ -284,30 +264,12 @@ export function ParameterDialog({
                   <MenuItem value="非対応">非対応</MenuItem>
                 </Select>
               </FormControl>
-              <TextField
-                label="ハードウェアバージョン"
-                type="number"
-                value={hardwareVersion}
-                onChange={(e) => setHardwareVersion(e.target.value === '' ? '' : Number(e.target.value))}
-                inputProps={{ min: 0, step: 1 }}
-                fullWidth
-                size="small"
-              />
             </>
           )}
 
           {/* ローカル局・リモート局のパラメータ */}
           {isLocalOrRemote && (
             <>
-              <TextField
-                label="ファームウェアバージョン"
-                type="number"
-                value={firmwareVersion}
-                onChange={(e) => setFirmwareVersion(e.target.value === '' ? '' : Number(e.target.value))}
-                inputProps={{ min: 0, step: 1 }}
-                fullWidth
-                size="small"
-              />
               <FormControl fullWidth size="small">
                 <InputLabel>プロトコルバージョン</InputLabel>
                 <Select
